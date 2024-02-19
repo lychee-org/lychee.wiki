@@ -17,7 +17,7 @@ To build up our hierarchical similarity metric, we build up several similarity m
 ## Distance between tags
 Given two Tags (`List[str]`), which we call `tagA` and `tagB`, we compute the distance between them as:
 ```hs
-distance :: (Tag, Tag) => int
+distance :: (Tag, Tag) => float
 distance(tagA, tagB) = 
   case length(tagA) == 0 and length(tagB) == 0:
     0
@@ -32,10 +32,10 @@ Take a list of tags `listTagsA`, such that `listTagsA` has `n > 0` tags and each
 ## Distance between two lists of tags
 This could be between two MoveTagLists or two OverallPuzzleTags. This metric is based on the Levenstein distance metric between strings. We need to make sure they are sorted lexicographically, however, as the order of tags within any list does not matter.
 ```hs
-distance :: (List[Tag], List[Tag]) => int
+distance :: (List[Tag], List[Tag]) => float
 distance(listTagA, listTagB) = distance'(sort(listTagA), sort(listTagB))
 
-distance' :: (List[Tag], List[Tag]) => int
+distance' :: (List[Tag], List[Tag]) => float
 distance'(listTagA, listTagB) =
   case length(listTagA) == 0 or length(listTagB) == 0:
     max(length(listTagA), length(listTagB))
@@ -52,7 +52,7 @@ distance'(listTagA, listTagB) =
 ## Move-based distance between two MoveListTags
 This is also based on the edit distance. The goal of this distance is to compare puzzles based on the order of their moves, and what kind of moves each of them is.
 ```hs
-distance :: (MoveListTags, MoveListTags) => int
+distance :: (MoveListTags, MoveListTags) => float
 distance(movelisttagsA, movelisttagsB) =
   case length(movelisttagsA) == 0 or length(movelisttagsB) == 0:
     max(length(movelisttagsA), length(movelisttagsB))
@@ -61,8 +61,8 @@ distance(movelisttagsA, movelisttagsB) =
   case otherwise:
     min(
       distance(movelisttagsA[0], movelisttagsB[0]) + distance'(listTagA[1:], movelisttagsB[1:]),
-      1 + distance'(movelisttagsA[1:], movelisttagsB),
-      1 + distance'(movelisttagsA, movelisttagsB[1:])
+      length(movelisttagsA[0]) + distance'(movelisttagsA[1:], movelisttagsB),
+      length(movelisttagsB[0]) + distance'(movelisttagsA, movelisttagsB[1:])
     )
 ```
 
@@ -72,13 +72,13 @@ The goal of this distance metric is to quantify how close two puzzles are by tag
 flattenPuzzleTag :: PuzzleTag => OverallPuzzleTag
 flattenPuzzleTag(puzzleTags) = [flatten(movetags) for movetags in puzzleTags] ++ overallPuzzleTags
 
-unorderedDistance :: (PuzzleTag, PuzzleTag) => int
+unorderedDistance :: (PuzzleTag, PuzzleTag) => float
 unorderedDistance(a, b) = distance(flattenPuzzleTag(a), flattenPuzzleTag(b))
 ```
 
 ## Overall distance between two PuzzleTags
 We add the unordered distance between two puzzle tags and the move-based distance between two MoveListTags to produce a metric that does penalise for if the moves are out of order, but acknowledges if they have the same tags.
 ```hs
-distance :: (PuzzleTag, PuzzleTag) => int
+distance :: (PuzzleTag, PuzzleTag) => float
 distance(a, b) = unorderedDistance(a, b) + distance(a.first, b.first)
 ```
